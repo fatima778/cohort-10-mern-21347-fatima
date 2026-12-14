@@ -3,6 +3,7 @@ import express, { Request, Response } from 'express';
 import cors from 'cors';
 import connectDB from './config/db';
 import authRoutes from './routes/authRoutes';
+import noteRoutes from './routes/noteRoutes';
 
 const jwtSecret = process.env.JWT_SECRET;
 if (!jwtSecret || jwtSecret === 'change_this_secret') {
@@ -20,6 +21,7 @@ app.get('/api/health', (_req: Request, res: Response): void => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/notes', noteRoutes);
 
 const PORT = process.env.PORT || 5000;
 
