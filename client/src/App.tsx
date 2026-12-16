@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Dashboard from './pages/Dashboard';
 import NoteEditor from './pages/NoteEditor';
+import NoteView from './pages/NoteView';
 
 // the 3D star background is loaded in the background after the page opens
 const SpaceBackground = lazy(() => import('./components/SpaceBackground'));
@@ -24,7 +25,8 @@ function App(): ReactElement {
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/notes/new" element={<NoteEditor />} />
-          <Route path="/notes/:id" element={<NoteEditor />} />
+          <Route path="/notes/:id/edit" element={<NoteEditor />} />
+          <Route path="/notes/:id" element={<NoteView />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/dashboard" replace />} />

@@ -28,3 +28,7 @@ export const updateNote = async (id: string, data: NoteInput): Promise<Note> => 
   const res = await api.put<{ note: Note }>(`/notes/${id}`, data);
   return res.data.note;
 };
+
+export const deleteNote = async (id: string): Promise<void> => {
+  await api.delete(`/notes/${id}`);
+};

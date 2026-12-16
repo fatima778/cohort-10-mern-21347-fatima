@@ -3,8 +3,9 @@ import type { ReactElement } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useDebounce } from '../hooks/useDebounce';
-import { fetchNotes } from '../api/notesApi';
+import { deleteNote, fetchNotes } from '../api/notesApi';
 import { getErrorMessage } from '../utils/getErrorMessage';
+import ConfirmDialog from '../components/ConfirmDialog';
 import Loader from '../components/Loader';
 import NoteCard from '../components/NoteCard';
 import NotesToolbar from '../components/NotesToolbar';
@@ -26,6 +27,11 @@ export default function Dashboard(): ReactElement {
   const [range, setRange] = useState<RangeOption>('all');
   const [sort, setSort] = useState<SortOption>('newest');
   const [page, setPage] = useState<number>(1);
+
+  const [reloadKey, setReloadKey] = useState<number>(0);
+  const [noteToDelete, setNoteToDelete] = useState<Note | null>(null);
+  const [deleting, setDeleting] = useState<boolean>(false);
+  const [actionError, setActionError] = useState<string>('');
 
   // we search after the person stops typing, not on every key press
   const debouncedSearch = useDebounce(search.trim());
@@ -67,7 +73,7 @@ export default function Dashboard(): ReactElement {
     return () => {
       ignore = true;
     };
-  }, [debouncedSearch, sort, range, page]);
+  }, [debouncedSearch, sort, range, page, reloadKey]);
 
   const hasFilters = search.trim() !== '' || range !== 'all' || sort !== 'newest';
 
@@ -91,6 +97,30 @@ export default function Dashboard(): ReactElement {
   const handlePageChange = (nextPage: number): void => {
     setPage(nextPage);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleConfirmDelete = async (): Promise<void> => {
+    if (!noteToDelete) return;
+
+    setDeleting(true);
+    setActionError('');
+
+    try {
+      await deleteNote(noteToDelete._id);
+      setNoteToDelete(null);
+
+      // if the last note of a page was deleted, go one page back
+      if (notes.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        setReloadKey((key) => key + 1);
+      }
+    } catch (err) {
+      setNoteToDelete(null);
+      setActionError(getErrorMessage(err));
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const handleLogout = (): void => {
@@ -136,6 +166,12 @@ export default function Dashboard(): ReactElement {
         onClear={handleClear}
       />
 
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
       {showFirstLoader && <Loader label="Loading your notes..." />}
 
       {error && (
@@ -178,6 +214,8 @@ export default function Dashboard(): ReactElement {
                 note={note}
                 colorIndex={index}
                 onOpen={(id) => navigate(`/notes/${id}`)}
+                onEdit={(id) => navigate(`/notes/${id}/edit`)}
+                onDelete={setNoteToDelete}
               />
             ))}
           </div>
@@ -188,6 +226,16 @@ export default function Dashboard(): ReactElement {
           />
         </>
       )}
+
+      <ConfirmDialog
+        open={noteToDelete !== null}
+        title="Delete this note?"
+        message={`"${noteToDelete?.title ?? ''}" will be removed for good. This cannot be undone.`}
+        confirmLabel="Yes, delete"
+        busy={deleting}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setNoteToDelete(null)}
+      />
     </div>
   );
 }

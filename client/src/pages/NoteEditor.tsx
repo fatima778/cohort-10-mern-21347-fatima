@@ -136,8 +136,10 @@ export default function NoteEditor(): ReactElement {
           >
             Cancel
           </button>
+
         </div>
       </form>
+
     </div>
   );
 }
