@@ -136,9 +136,15 @@ export default function Dashboard(): ReactElement {
     <div className="dashboard">
       <header className="dashboard-header">
         <div className="header-left">
-          <span className="avatar" aria-hidden="true">
+          <button
+            type="button"
+            className="avatar avatar-btn"
+            aria-label="Open your profile"
+            title="Profile"
+            onClick={() => navigate('/profile')}
+          >
             {initial}
-          </span>
+          </button>
           <div>
             <h1 className="dashboard-title">My Notes</h1>
             <p className="dashboard-user">Hi, {user?.name}</p>
